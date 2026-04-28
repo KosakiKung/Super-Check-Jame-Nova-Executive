@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SiteCheck">
+<meta name="theme-color" content="#0d1117">
+<title>SiteCheck — TMAN Residence A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   SITECHECK — Industrial Utility Aesthetic
+   Dark + Safety Orange + Concrete Grey
+═══════════════════════════════════════════ */
+:root {
+  /* ── Backgrounds (dark → light) ── */
+  --bg:        #0d1117;   /* page background */
+  --bg2:       #161b22;   /* card background */
+  --bg3:       #21262d;   /* input / secondary bg */
+  --bg4:       #30363d;   /* hover / pressed */
+
+  /* ── Borders ── */
+  --border:    rgba(255,255,255,0.12);   /* up from 0.08 — visible dividers */
+  --border2:   rgba(255,255,255,0.22);   /* up from 0.15 — emphasis border */
+
+  /* ── Text hierarchy — all pass WCAG AA 4.5:1 on dark bg ── */
+  --text:      #F0F6FC;   /* primary   — 15.5:1 on --bg  */
+  --text2:     #C9D1D9;   /* secondary —  9.8:1 on --bg  */
+  --text3:     #8B949E;   /* tertiary  —  5.2:1 on --bg  (was #484f58 = 2.1:1 ❌) */
+
+  /* ── Accent colours — brightened for dark bg legibility ── */
+  --orange:    #FF9A4D;   /* up from #f0883e — 4.8:1 on --bg */
+  --orange2:   #E07830;   /* pressed state */
+  --orange-bg: rgba(255,154,77,0.14);
+
+  --green:     #56D364;   /* up from #3fb950 — 7.2:1 on --bg */
+  --green-bg:  rgba(86,211,100,0.12);
+
+  --red:       #FF7B72;   /* up from #f85149 — 5.1:1 on --bg */
+  --red-bg:    rgba(255,123,114,0.12);
+
+  --blue:      #79C0FF;   /* up from #58a6ff — 8.1:1 on --bg */
+  --blue-bg:   rgba(121,192,255,0.12);
+
+  --yellow:    #E3B341;   /* up from #d29922 — 5.0:1 on --bg */
+  --yellow-bg: rgba(227,179,65,0.14);
+
+  --r:         12px;
+  --r-sm:      8px;
+  --r-lg:      18px;
+  --nav-h:     72px;
+  --safe-bot:  env(safe-area-inset-bottom, 0px);
+  --safe-top:  env(safe-area-inset-top, 0px);
+  --font:      'IBM Plex Sans Thai', sans-serif;
+  --mono:      'IBM Plex Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { background: var(--bg); }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow-x: hidden;
+  font-size: 15px;
+  line-height: 1.5;
+  padding-top: var(--safe-top);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+/* ── LAYOUT ── */
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+.page { display: none; flex:1; flex-direction:column; padding-bottom: calc(var(--nav-h) + var(--safe-bot) + 8px); overflow-y: auto; }
+.page.active { display: flex; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-bot));
+  padding-bottom: var(--safe-bot);
+  background: rgba(13,17,23,0.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid var(--border2);
+  display: flex; align-items: flex-start; justify-content: space-around;
+  padding-top: 8px;
+  z-index: 100;
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 6px 14px; border: none; background: none; cursor: pointer;
+  color: var(--text3); font-family: var(--font); font-size: 10px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; transition: color .2s;
+  min-width: 60px;
+}
+.nav-btn.active { color: var(--orange); }
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-bar { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); margin: 0 auto; opacity: 0; transition: opacity .2s; }
+.nav-btn.active .nav-bar { opacity: 1; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  padding: calc(var(--safe-top) + 16px) 16px 12px;
+  background: var(--bg);
+  position: sticky; top: 0; z-index: 20;
+  border-bottom: 1px solid var(--border);
+}
+.page-header-top { display: flex; align-items: center; justify-content: space-between; }
+.page-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.page-date { font-size: 12px; color: var(--text2); font-family: var(--mono); margin-top: 2px; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 20px; border-radius: var(--r-sm); border: none; cursor: pointer;
+  font-family: var(--font); font-size: 14px; font-weight: 600;
+  transition: all .15s; white-space: nowrap; letter-spacing: .01em;
+}
+.btn-primary { background: var(--orange); color: white; }
+.btn-primary:active { background: var(--orange2); transform: scale(0.97); }
+.btn-ghost { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:active { background: var(--bg4); transform: scale(0.97); }
+.btn-success { background: var(--green-bg); color: var(--green); border: 1px solid rgba(63,185,80,.25); }
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,81,73,.25); }
+.btn-full { width: 100%; }
+.btn-sm { padding: 9px 14px; font-size: 13px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px;
+}
+.card + .card { margin-top: 10px; }
+
+/* ── SECTION ── */
+.section { padding: 16px 16px 0; }
+.section + .section { padding-top: 20px; }
+.section-label {
+  font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text2);
+  margin-bottom: 10px; font-family: var(--mono);
+}
+
+/* ── INPUTS ── */
+input[type=text], input[type=number], input[type=time], textarea, select {
+  font-family: var(--font); font-size: 15px;
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); border-radius: var(--r-sm);
+  padding: 12px 14px; width: 100%; outline: none;
+  transition: border-color .15s; -webkit-appearance: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--orange); }
+input::placeholder, textarea::placeholder { color: var(--text3); font-style: italic; }
+/* Form labels inside modals */
+.modal-body .text-xs { color: var(--text2); font-weight: 600; }
+select option { background: var(--bg3); }
+textarea { resize: none; line-height: 1.6; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+}
+.badge-orange { background: var(--orange-bg); color: var(--orange); }
+.badge-green  { background: var(--green-bg);  color: var(--green); }
+.badge-red    { background: var(--red-bg);    color: var(--red); }
+.badge-blue   { background: var(--blue-bg);   color: var(--blue); }
+.badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 300; display: flex; align-items: flex-end;
+  padding: 0; opacity: 0; pointer-events: none;
+  transition: opacity .25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal {
+  background: var(--bg2); border-radius: var(--r-lg) var(--r-lg) 0 0;
+  width: 100%; max-height: 90vh; overflow-y: auto;
+  padding-bottom: calc(var(--safe-bot) + 16px);
+  transform: translateY(100%); transition: transform .3s cubic-bezier(.34,1.2,.64,1);
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-handle {
+  width: 36px; height: 4px; background: var(--bg4); border-radius: 2px;
+  margin: 12px auto 16px;
+}
+.modal-header { padding: 0 16px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 17px; font-weight: 700; color: var(--text); }
+.modal-close { background: none; border: none; color: var(--text3); font-size: 22px; cursor: pointer; padding: 4px; }
+.modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.modal-footer { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ── TOAST ── */
+.toast-stack { position: fixed; top: calc(var(--safe-top) + 16px); left: 50%; transform: translateX(-50%); z-index: 999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast {
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); padding: 11px 18px; border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  animation: toastIn .3s cubic-bezier(.34,1.4,.64,1) both;
+}
+.toast.success { border-color: rgba(63,185,80,.4); color: var(--green); }
+.toast.error   { border-color: rgba(248,81,73,.4);  color: var(--red); }
+@keyframes toastIn { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:none; } }
+
+/* ════════════════════════════════
+   PAGE: HOME
+════════════════════════════════ */
+.home-topbar {
+  padding: calc(var(--safe-top) + 20px) 16px 16px;
+  background: linear-gradient(180deg, rgba(240,136,62,.06) 0%, transparent 100%);
+}
+.home-project { font-size: 11px; font-weight: 600; letter-spacing:.1em; text-transform:uppercase; color: var(--orange); font-family: var(--mono); margin-bottom: 4px; }
+.home-title   { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
+.home-date    { font-size: 13px; color: var(--text2); margin-top: 4px; font-family: var(--mono); font-weight: 500; }
+
+/* Clock In/Out button */
+.clock-card {
+  margin: 0 16px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+}
+.clock-status {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px; border-bottom: 1px solid var(--border2);
+}
+.clock-status-text { font-size: 13px; color: var(--text2); font-weight: 500; }
+.clock-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.clock-dot.in  { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+.clock-dot.out { background: var(--text3); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.clock-status-text { font-size: 13px; color: var(--text2); }
+.clock-status-time { font-family: var(--mono); color: var(--green); font-size: 13px; font-weight: 500; margin-left: auto; }
+.clock-btn-row { display: flex; gap: 0; }
+.clock-btn {
+  flex: 1; padding: 16px; border: none; background: none; cursor: pointer;
+  font-family: var(--font); font-size: 14px; font-weight: 700; letter-spacing:.02em;
+  transition: background .15s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.clock-btn.clock-in  { color: var(--green); border-right: 1px solid var(--border); }
+.clock-btn.clock-in:active  { background: var(--green-bg); }
+.clock-btn.clock-out { color: var(--red); }
+.clock-btn.clock-out:active { background: var(--red-bg); }
+.clock-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+/* Quick stats */
+.quick-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 0 16px; }
+.qs-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-sm);
+  padding: 12px 10px; text-align: center;
+}
+.qs-num { font-size: 22px; font-weight: 700; font-family: var(--mono); line-height: 1; }
+.qs-lbl { font-size: 10px; color: var(--text2); margin-top: 3px; font-weight: 600; letter-spacing:.05em; text-transform:uppercase; }
+
+/* Today checklist preview */
+.checklist-preview { padding: 0 16px 16px; }
+.cl-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 14px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); margin-bottom: 6px; cursor: pointer;
+  transition: border-color .15s;
+  -webkit-user-select: none; user-select: none;
+}
+.cl-item.done { opacity: .6; }
+.cl-item.done .cl-text { text-decoration: line-through; color: var(--text3); opacity: .7; }
+.cl-check {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--border2); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s; background: transparent;
+}
+.cl-item.done .cl-check { background: var(--green); border-color: var(--green); }
+.cl-text { font-size: 14px; font-weight: 500; flex: 1; color: var(--text); }
+.cl-category { font-size: 10px; font-weight: 600; letter-spacing:.06em; }
+
+/* ════════════════════════════════
+   PAGE: CHECKLIST
+════════════════════════════════ */
+.template-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding: 12px 16px;
+  scrollbar-width: none;
+}
+.template-tabs::-webkit-scrollbar { display: none; }
+.tmpl-tab {
+  padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border2);
+  background: var(--bg2); color: var(--text2); font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: all .15s; flex-shrink: 0;
+}
+.tmpl-tab.active { background: var(--orange); border-color: var(--orange); color: white; }
+
+.cl-list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 15px 16px; border-bottom: 1px solid var(--border2);
+  cursor: pointer; -webkit-user-select: none; user-select: none;
+  transition: background .12s; background: var(--bg2);
+}
+.cl-list-item:active { background: var(--bg3); }
+.cl-list-item.done .cl-list-text { text-decoration: line-through; color: var(--text3); opacity: .7; }
+.cl-list-check {
+  width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+  border: 2px solid #30363d; display: flex; align-items: center; justify-content: center;
+  transition: all .15s; flex-shrink: 0;
+}
+.cl-list-item.done .cl-list-check { background: var(--green); border-color: var(--green); }
+.cl-list-text { font-size: 15px; flex: 1; font-weight: 500; color: var(--text); }
+.cl-list-meta { font-size: 11px; color: var(--text2); margin-top: 1px; }
+.cl-progress-wrap { padding: 12px 16px 0; }
+.cl-prog-bar { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+.cl-prog-fill { height: 100%; background: var(--orange); border-radius: 2px; transition: width .4s ease; }
+
+/* ════════════════════════════════
+   PAGE: WORKERS
+════════════════════════════════ */
+.worker-search { padding: 12px 16px; position: sticky; top: 0; background: var(--bg); z-index: 10; border-bottom: 1px solid var(--border); }
+.worker-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-bottom: 1px solid var(--border2);
+  transition: background .12s; background: var(--bg2);
+}
+.worker-item:active { background: var(--bg3); }
+.worker-edit-btn {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 5px 9px; color: var(--text2);
+  font-size: 13px; cursor: pointer; flex-shrink: 0; font-family: var(--font);
+  transition: all .15s;
+}
+.worker-edit-btn:active { background: var(--bg4); color: var(--text); }
+.building-badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 7px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  flex-shrink: 0;
+}
+.gender-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; flex-shrink: 0;
+}
+.gender-m { background: rgba(121,192,255,.15); color: #79C0FF; }
+.gender-f { background: rgba(255,123,114,.15); color: #FF7B72; }
+.worker-avatar {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; font-family: var(--mono);
+}
+.worker-name { font-size: 15px; font-weight: 700; color: var(--text); }
+.worker-type { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.worker-rate { font-family: var(--mono); font-size: 13px; color: var(--text); margin-left: auto; text-align: right; font-weight: 600; }
+.worker-days-ctrl {
+  display: flex; align-items: center; gap: 0; margin-left: 8px;
+  border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden;
+}
+.wdc-btn {
+  width: 34px; height: 34px; border: none; background: var(--bg3); cursor: pointer;
+  color: var(--text); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  transition: background .12s;
+}
+.wdc-btn:active { background: var(--bg4); }
+.wdc-val {
+  width: 32px; height: 34px; background: var(--bg2); display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--orange);
+  border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+}
+.workers-summary {
+  position: sticky; bottom: calc(var(--nav-h) + var(--safe-bot));
+  background: var(--bg2); border-top: 1px solid var(--border2);
+  padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+  z-index: 10;
+}
+.ws-stat { text-align: center; }
+.ws-num { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--orange); }
+.ws-lbl { font-size: 10px; color: var(--text2); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+
+/* ════════════════════════════════
+   PAGE: REPORT / EXPORT
+════════════════════════════════ */
+.report-summary {
+  margin: 0 16px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+}
+.rs-header {
+  padding: 12px 16px; background: var(--orange-bg);
+  border-bottom: 1px solid rgba(240,136,62,.2);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.rs-title { font-size: 13px; font-weight: 700; color: var(--orange); }
+.rs-date { font-size: 12px; color: var(--text3); font-family: var(--mono); }
+.rs-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.rs-row:last-child { border-bottom: none; }
+.rs-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+.rs-value { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--text); }
+
+.note-area { padding: 0 16px; }
+.note-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+
+/* ════════════════════════════════
+   PAGE: SETTINGS / TEMPLATES
+════════════════════════════════ */
+.tmpl-manage-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; border-bottom: 1px solid var(--border);
+}
+.tmpl-drag { color: var(--text3); padding: 4px; cursor: grab; }
+.tmpl-text { flex: 1; font-size: 14px; }
+.tmpl-del { background: none; border: none; color: var(--text3); font-size: 20px; cursor: pointer; padding: 4px 8px; }
+.tmpl-del:active { color: var(--red); }
+
+/* ════════════════════════════════
+   ANIMATIONS
+════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(14px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.fade-up { animation: fadeUp .35s ease both; }
+.stagger > * { animation: fadeUp .35s ease both; }
+.stagger > *:nth-child(1){animation-delay:.04s}
+.stagger > *:nth-child(2){animation-delay:.08s}
+.stagger > *:nth-child(3){animation-delay:.12s}
+.stagger > *:nth-child(4){animation-delay:.16s}
+.stagger > *:nth-child(5){animation-delay:.20s}
+.stagger > *:nth-child(6){animation-delay:.24s}
+
+/* ────── Utility ────── */
+.flex { display:flex; } .items-center { align-items:center; } .gap-8 { gap:8px; }
+.justify-between { justify-content:space-between; }
+.mt-8{margin-top:8px} .mt-12{margin-top:12px} .mt-16{margin-top:16px} .mt-20{margin-top:20px}
+.mb-8{margin-bottom:8px} .mb-12{margin-bottom:12px} .mb-16{margin-bottom:16px}
+.text-muted{color:var(--text2)} .text-dim{color:var(--text3)}
+.text-orange{color:var(--orange)} .text-green{color:var(--green)}
+.text-mono{font-family:var(--mono)} .fw-600{font-weight:600} .fw-700{font-weight:700}
+.text-sm{font-size:13px} .text-xs{font-size:11px} .text-right{text-align:right}
+.w-full{width:100%} .p-16{padding:16px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══════════════ PAGE: HOME ═══════════════ -->
+<div class="page active" id="page-home">
+  <div class="home-topbar fade-up">
+    <div class="home-project">TMAN Residence A</div>
+    <div class="home-title">SiteCheck</div>
+    <div class="home-date" id="home-date">—</div>
+  </div>
+
+  <!-- Clock In/Out -->
+  <div class="section mb-16">
+    <div class="clock-card fade-up" style="animation-delay:.06s">
+      <div class="clock-status">
+        <div class="clock-dot" id="clock-dot"></div>
+        <div class="clock-status-text" id="clock-status-text" style="color:var(--text2)">ยังไม่ได้ Clock In</div>
+        <div class="clock-status-time" id="clock-status-time"></div>
+        <button onclick="openEditClock()" style="background:var(--bg4);border:none;border-radius:6px;padding:5px 10px;color:var(--text2);font-size:12px;cursor:pointer;margin-left:8px;font-family:var(--font)">✏️ แก้</button>
+      </div>
+      <div class="clock-btn-row">
+        <button class="clock-btn clock-in" id="btn-clock-in" onclick="clockIn()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          เข้างาน
+        </button>
+        <button class="clock-btn clock-out" id="btn-clock-out" onclick="clockOut()" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          ออกงาน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="quick-stats mb-16 stagger">
+    <div class="qs-card">
+      <div class="qs-num text-orange" id="qs-workers">0</div>
+      <div class="qs-lbl">คนงาน</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-num text-green" id="qs-checklist">0%</div>
+      <div class="qs-lbl">Checklist</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-num" id="qs-wage">0</div>
+      <div class="qs-lbl">ค่าแรง(บาท)</div>
+    </div>
+  </div>
+
+  <!-- Today Checklist Preview -->
+  <div class="section">
+    <div class="flex justify-between items-center mb-12">
+      <div class="section-label" style="margin-bottom:0">Checklist วันนี้</div>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('checklist')">ดูทั้งหมด</button>
+    </div>
+    <div id="home-checklist-preview"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE: CHECKLIST ═══════════════ -->
+<div class="page" id="page-checklist">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">Checklist</div>
+        <div class="page-date" id="cl-date">—</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="showModal('modal-add-item')">+ เพิ่ม</button>
+    </div>
+    <!-- Progress bar -->
+    <div class="cl-prog-bar mt-12">
+      <div class="cl-prog-fill" id="cl-prog-fill" style="width:0%"></div>
+    </div>
+    <div class="flex justify-between mt-8" style="font-size:12px;color:var(--text2);font-weight:500">
+      <span id="cl-prog-text">0 / 0 รายการ</span>
+      <span id="cl-prog-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- Template Tabs -->
+  <div class="template-tabs" id="template-tabs"></div>
+
+  <!-- Checklist items -->
+  <div id="checklist-items" style="flex:1"></div>
+</div>
+
+<!-- ═══════════════ PAGE: WORKERS ═══════════════ -->
+<div class="page" id="page-workers">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">คนงานวันนี้</div>
+        <div class="page-date" id="w-date">—</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm" onclick="showModal('modal-buildings')">🏗</button>
+        <button class="btn btn-ghost btn-sm" onclick="showModal('modal-add-worker')">+ เพิ่ม</button>
+      </div>
+    </div>
+    <div class="worker-search" style="padding:12px 0 0;position:static;border:none">
+      <input type="text" id="worker-search-input" placeholder="🔍  ค้นหาชื่อ..." oninput="filterWorkers()">
+    </div>
+  </div>
+
+  <!-- Building filter tabs -->
+  <div style="display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--border);scrollbar-width:none" id="building-tabs"></div>
+
+  <!-- Sort controls -->
+  <div style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none">
+    <span style="font-size:11px;color:var(--text3);font-weight:600;white-space:nowrap">เรียงตาม:</span>
+    <button onclick="setSortMode('manual')" id="sort-manual"
+      style="padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--orange);
+             color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:var(--font)">
+      ≡ ลำดับ
+    </button>
+    <button onclick="setSortMode('name')" id="sort-name"
+      style="padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--bg3);
+             color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:var(--font)">
+      ก–ฮ ชื่อ
+    </button>
+    <button onclick="setSortMode('type')" id="sort-type"
+      style="padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--bg3);
+             color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:var(--font)">
+      ⚒ ประเภท
+    </button>
+    <button onclick="setSortMode('wage')" id="sort-wage"
+      style="padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--bg3);
+             color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:var(--font)">
+      ฿ ค่าแรง
+    </button>
+  </div>
+
+  <div id="workers-list" style="flex:1;overflow-y:auto"></div>
+
+  <!-- Sticky summary -->
+  <div class="workers-summary">
+    <div class="ws-stat" style="flex:1;border-right:1px solid var(--border);padding-right:12px">
+      <div class="ws-num" id="ws-count">0</div>
+      <div class="ws-lbl">คน</div>
+    </div>
+    <div class="ws-stat" style="flex:1;text-align:center">
+      <div class="ws-num" id="ws-days" style="color:var(--blue)">0</div>
+      <div class="ws-lbl">วัน-คน</div>
+    </div>
+    <div class="ws-stat" style="flex:1;border-left:1px solid var(--border);padding-left:12px;text-align:right">
+      <div class="ws-num" id="ws-wage" style="color:var(--green)">0</div>
+      <div class="ws-lbl">บาท</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE: REPORT ═══════════════ -->
+<div class="page" id="page-report">
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title" id="rpt-page-title">รายงานวันนี้</div>
+        <div class="page-date" id="rpt-date">—</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="showModal('modal-history')">
+        📅 ประวัติ
+      </button>
+    </div>
+    <!-- Date navigator -->
+    <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+      <button onclick="navDate(-1)"
+        style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);
+               padding:7px 14px;color:var(--text2);font-size:16px;cursor:pointer;font-weight:700">‹</button>
+      <div style="flex:1;text-align:center">
+        <input type="date" id="rpt-date-picker"
+          style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);
+                 padding:8px 12px;color:var(--text);font-size:13px;font-family:var(--mono);
+                 text-align:center;width:100%;cursor:pointer"
+          onchange="loadDateReport(this.value)">
+      </div>
+      <button onclick="navDate(1)" id="btn-nav-next"
+        style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);
+               padding:7px 14px;color:var(--text2);font-size:16px;cursor:pointer;font-weight:700">›</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="report-summary fade-up">
+      <div class="rs-header">
+        <div class="rs-title">สรุปประจำวัน</div>
+        <div class="rs-date" id="rpt-date-display">—</div>
+      </div>
+      <div class="rs-row">
+        <div class="rs-label">เวลาเข้างาน</div>
+        <div class="rs-value text-green" id="rpt-in">—</div>
+      </div>
+      <div class="rs-row">
+        <div class="rs-label">เวลาออกงาน</div>
+        <div class="rs-value text-red" id="rpt-out">—</div>
+      </div>
+      <div class="rs-row">
+        <div class="rs-label">จำนวนคนงาน</div>
+        <div class="rs-value text-orange" id="rpt-workers">0 คน</div>
+      </div>
+      <div class="rs-row">
+        <div class="rs-label">ค่าแรงวันนี้</div>
+        <div class="rs-value text-green" id="rpt-wage">0 บาท</div>
+      </div>
+      <div class="rs-row">
+        <div class="rs-label">Checklist</div>
+        <div class="rs-value" id="rpt-cl">0 / 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Building breakdown -->
+  <div class="section mt-16">
+    <div class="section-label">แยกตามอาคาร</div>
+    <div id="rpt-building-breakdown"></div>
+  </div>
+
+  <!-- Worker detail table -->
+  <div class="section mt-12">
+    <div class="section-label">รายละเอียดคนงาน</div>
+    <div id="rpt-worker-detail" class="card" style="padding:0;overflow:hidden"></div>
+  </div>
+
+  <!-- Note -->
+  <div class="section note-area mt-16">
+    <div class="note-label">📝 บันทึกประจำวัน</div>
+    <textarea id="daily-note" rows="4" placeholder="สรุปงานวันนี้, ปัญหาที่พบ, วัสดุที่รับ..."></textarea>
+    <button class="btn btn-ghost btn-full mt-8" onclick="saveNote()">บันทึก</button>
+  </div>
+
+  <!-- Export buttons -->
+  <div class="section mt-16 mb-16">
+    <div class="section-label">ส่งออกข้อมูล</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-primary btn-full" onclick="exportExcelToday()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Export Excel — วันนี้
+      </button>
+      <button class="btn btn-ghost btn-full" onclick="exportAllExcel()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Excel — ทุกวัน
+      </button>
+      <button class="btn btn-ghost btn-full" onclick="exportPDFReport()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Export PDF — รายงานวันนี้
+      </button>
+    </div>
+    <button class="btn btn-ghost btn-full" onclick="shareReport()" id="btn-share">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      แชร์รายงาน (iPhone Share Sheet)
+    </button>
+    <div style="margin-top:10px;padding:10px 12px;background:var(--yellow-bg);border-radius:var(--r-sm);border:1px solid rgba(227,179,65,.25)">
+      <div style="font-size:12px;color:var(--yellow);font-weight:600">📱 วิธีบันทึกไฟล์บน iPhone</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:3px;line-height:1.6">
+        <b>Excel/PDF:</b> กดปุ่ม Export → Safari จะเปิดไฟล์ → กด Share (□↑) → บันทึกใน Files<br>
+        <b>แชร์รายงาน:</b> กดปุ่ม "แชร์รายงาน" → ส่งทาง LINE/อีเมล/AirDrop ได้เลย
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE: SETTINGS ═══════════════ -->
+<div class="page" id="page-settings">
+  <div class="page-header">
+    <div class="page-title">ตั้งค่า</div>
+  </div>
+
+  <!-- Manage templates -->
+  <div class="section">
+    <div class="flex justify-between items-center mb-12">
+      <div class="section-label" style="margin:0">จัดการ Template</div>
+      <button class="btn btn-ghost btn-sm" onclick="showModal('modal-add-template')">+ Template</button>
+    </div>
+    <div id="template-manage-list" class="card" style="padding:0;overflow:hidden"></div>
+  </div>
+
+  <!-- Project info -->
+  <div class="section mt-20">
+    <div class="section-label">ข้อมูลโครงการ</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div>
+        <div class="text-xs text-dim mb-8">ชื่อโครงการ</div>
+        <input type="text" id="set-project" value="TMAN Residence A">
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">ผู้ควบคุมงาน</div>
+        <input type="text" id="set-supervisor" value="นายเจษฎา ช้างน้อย">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveSettings()">บันทึก</button>
+    </div>
+  </div>
+
+  <!-- Clear data -->
+  <div class="section mt-20 mb-16">
+    <div class="section-label">ข้อมูล</div>
+    <button class="btn btn-danger btn-full" onclick="clearToday()">ล้างข้อมูลวันนี้</button>
+  </div>
+</div>
+
+
+<!-- Edit Clock Modal -->
+<div class="modal-overlay" id="modal-edit-clock">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">✏️ แก้ไขเวลา Clock In/Out</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-clock')">×</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="text-xs text-dim mb-8">เวลาเข้างาน (Clock In)</div>
+        <input type="time" id="edit-clock-in" style="font-size:18px;text-align:center;font-family:var(--mono)">
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">เวลาออกงาน (Clock Out)</div>
+        <input type="time" id="edit-clock-out" style="font-size:18px;text-align:center;font-family:var(--mono)">
+        <div style="font-size:11px;color:var(--text3);margin-top:6px">เว้นว่างได้ถ้ายังไม่ได้ออกงาน</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-full" onclick="saveEditClock()">บันทึกเวลา</button>
+      <button class="btn btn-danger btn-full" onclick="resetClock()">รีเซ็ต Clock ทั้งหมด</button>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-edit-clock')">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal (replaces confirm()) for Safari compatibility -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="confirm-title">ยืนยัน</div>
+      <button class="modal-close" onclick="closeModal('modal-confirm')">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="confirm-message" style="font-size:15px;line-height:1.6;color:var(--text2)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-full" id="confirm-ok-btn" onclick="confirmOK()">ยืนยัน</button>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-confirm')">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+</div><!-- /app -->
+
+<!-- ══════════ BOTTOM NAV ══════════ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="home" onclick="showPage('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    หน้าหลัก
+    <div class="nav-bar"></div>
+  </button>
+  <button class="nav-btn" data-page="checklist" onclick="showPage('checklist')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Checklist
+    <div class="nav-bar"></div>
+  </button>
+  <button class="nav-btn" data-page="workers" onclick="showPage('workers')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    คนงาน
+    <div class="nav-bar"></div>
+  </button>
+  <button class="nav-btn" data-page="report" onclick="showPage('report')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    รายงาน
+    <div class="nav-bar"></div>
+  </button>
+  <button class="nav-btn" data-page="settings" onclick="showPage('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    ตั้งค่า
+    <div class="nav-bar"></div>
+  </button>
+</nav>
+
+<!-- ══════════ MODALS ══════════ -->
+<!-- Add Checklist Item -->
+<div class="modal-overlay" id="modal-add-item">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">เพิ่มรายการ Checklist</div>
+      <button class="modal-close" onclick="closeModal('modal-add-item')">×</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="text-xs text-dim mb-8">รายการ</div>
+        <input type="text" id="new-item-text" placeholder="เช่น ถ่ายรูป Before งาน">
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">Template / หมวดหมู่</div>
+        <select id="new-item-template"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-full" onclick="addChecklistItem()">เพิ่มรายการ</button>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-add-item')">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Template -->
+<div class="modal-overlay" id="modal-add-template">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">สร้าง Template ใหม่</div>
+      <button class="modal-close" onclick="closeModal('modal-add-template')">×</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="text-xs text-dim mb-8">ชื่อ Template</div>
+        <input type="text" id="new-tmpl-name" placeholder="เช่น ตรวจโครงสร้าง">
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">ไอคอน (Emoji)</div>
+        <input type="text" id="new-tmpl-icon" placeholder="🏗" maxlength="2">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-full" onclick="addTemplate()">สร้าง Template</button>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-add-template')">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Worker -->
+<div class="modal-overlay" id="modal-add-worker">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">เพิ่มคนงานใหม่</div>
+      <button class="modal-close" onclick="closeModal('modal-add-worker')">×</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="text-xs text-dim mb-8">ชื่อ</div>
+        <input type="text" id="new-worker-name" placeholder="ชื่อคนงาน">
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">ประเภทงาน</div>
+        <select id="new-worker-type">
+          <option>ช่างเหล็ก</option>
+          <option>ช่างแบบ</option>
+          <option>ช่างก่ออิฐ</option>
+          <option>แรงงานทั่วไป</option>
+        </select>
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">อัตราค่าแรง (บาท/วัน)</div>
+        <input type="number" id="new-worker-rate" placeholder="400">
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">เพศ</div>
+        <select id="new-worker-gender">
+          <option value="ช">ช (ชาย)</option>
+          <option value="ญ">ญ (หญิง)</option>
+        </select>
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">อาคาร / Plot</div>
+        <select id="new-worker-building-sel"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-full" onclick="addWorker()">เพิ่มคนงาน</button>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-add-worker')">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Worker Modal -->
+<div class="modal-overlay" id="modal-edit-worker">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">✏️ แก้ไขคนงาน</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-worker')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-worker-orig-name">
+      <div>
+        <div class="text-xs text-dim mb-8">ชื่อ</div>
+        <input type="text" id="edit-worker-name" placeholder="ชื่อคนงาน">
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">ประเภทงาน</div>
+        <select id="edit-worker-type">
+          <option>ช่างเหล็ก</option>
+          <option>ช่างแบบ</option>
+          <option>ช่างก่ออิฐ</option>
+          <option>แรงงานทั่วไป</option>
+        </select>
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">อัตราค่าแรง (บาท/วัน)</div>
+        <input type="number" id="edit-worker-rate" placeholder="400">
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">เพศ</div>
+        <select id="edit-worker-gender">
+          <option value="ช">ช (ชาย)</option>
+          <option value="ญ">ญ (หญิง)</option>
+        </select>
+      </div>
+      <div>
+        <div class="text-xs text-dim mb-8">อาคาร / Plot</div>
+        <select id="edit-worker-building"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary btn-full" onclick="saveEditWorker()">บันทึก</button>
+      <button class="btn btn-danger btn-full" onclick="deleteWorkerConfirm()">ลบคนงานนี้</button>
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-edit-worker')">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Buildings Modal -->
+<div class="modal-overlay" id="modal-buildings">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">🏗 จัดการอาคาร / Plot</div>
+      <button class="modal-close" onclick="closeModal('modal-buildings')">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="building-list-manage" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="divider"></div>
+      <div class="text-xs text-dim mb-8">เพิ่มอาคารใหม่</div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="new-building-name" placeholder="เช่น อาคาร C" style="flex:1">
+        <button class="btn btn-primary btn-sm" onclick="addBuilding()">เพิ่ม</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-full" onclick="closeModal('modal-buildings')">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" id="modal-history">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">📅 ประวัติการบันทึก</div>
+      <button class="modal-close" onclick="closeModal('modal-history')">×</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div id="history-list" style="max-height:60vh;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const WORKERS_MASTER = [
+  {name:"ไฟต์",        type:"ช่างเหล็ก",    rate:556, gender:"ช"},
+  {name:"ชิซู",        type:"ช่างเหล็ก",    rate:499, gender:"ช"},
+  {name:"โบ้",         type:"ช่างแบบ",      rate:558, gender:"ช"},
+  {name:"เหล้าขาว",   type:"ช่างแบบ",      rate:465, gender:"ช"},
+  {name:"ไอแจ๊ค",     type:"ช่างแบบ",      rate:440, gender:"ช"},
+  {name:"ลัดทุย",     type:"ช่างก่ออิฐ",   rate:456, gender:"ช"},
+  {name:"ไว",          type:"แรงงานทั่วไป", rate:412, gender:"ช"},
+  {name:"จอแตะนาย",   type:"แรงงานทั่วไป", rate:412, gender:"ช"},
+  {name:"กองเซต",     type:"ช่างแบบ",      rate:420, gender:"ช"},
+  {name:"มิชิซู",     type:"ช่างเหล็ก",    rate:374, gender:"ช"},
+  {name:"คาเนชั่น",   type:"ช่างก่ออิฐ",   rate:420, gender:"ช"},
+  {name:"วินตาล",     type:"ช่างก่ออิฐ",   rate:420, gender:"ช"},
+  {name:"เพียวซูออง", type:"ช่างเหล็ก",    rate:456, gender:"ช"},
+  {name:"เอมอนโจ",    type:"แรงงานทั่วไป", rate:331, gender:"ช"},
+  {name:"ม่องพิว",    type:"ช่างเหล็ก",    rate:666, gender:"ช"},
+  {name:"ทามไท",      type:"ช่างแบบ",      rate:485, gender:"ช"},
+  {name:"ซานดาติน",   type:"แรงงานทั่วไป", rate:365, gender:"ญ"},
+  {name:"ลาล่า",      type:"แรงงานทั่วไป", rate:362, gender:"ญ"},
+  {name:"ซูซานดา",    type:"ช่างก่ออิฐ",   rate:361, gender:"ญ"},
+  {name:"ลามินซอ",    type:"ช่างแบบ",      rate:449, gender:"ช"},
+  {name:"จอตูมู",     type:"ช่างเหล็ก",    rate:623, gender:"ช"},
+  {name:"กัปตัน",     type:"ช่างแบบ",      rate:455, gender:"ช"},
+  {name:"เนลินอู",    type:"ช่างก่ออิฐ",   rate:510, gender:"ญ"},
+  {name:"ช่างแหลม",   type:"ช่างเหล็ก",    rate:789, gender:"ช"},
+  {name:"ช่างไก่",    type:"ช่างแบบ",      rate:0,   gender:"ช"},
+  {name:"ตาจอบ",      type:"แรงงานทั่วไป", rate:0,   gender:"ช"},
+  {name:"ซูซูหลาย",   type:"ช่างเหล็ก",    rate:381, gender:"ช"},
+  {name:"อองซูมู",    type:"ช่างเหล็ก",    rate:430, gender:"ช"},
+  {name:"จีเตง",      type:"ช่างแบบ",      rate:519, gender:"ช"},
+  {name:"คนงานไทยผญ1",type:"แรงงานทั่วไป", rate:350, gender:"ญ"},
+  {name:"คนงานไทยผญ2",type:"แรงงานทั่วไป", rate:350, gender:"ญ"},
+  {name:"ซอเมียวอู",  type:"ช่างก่ออิฐ",   rate:480, gender:"ช"},
+];
+
+const TYPE_COLORS = {
+  "ช่างเหล็ก":    {bg:"#1a3050",fg:"#79C0FF"},  /* blue — 8.1:1 */
+  "ช่างแบบ":      {bg:"#163324",fg:"#56D364"},  /* green — 7.2:1 */
+  "ช่างก่ออิฐ":   {bg:"#362a10",fg:"#E3B341"},  /* yellow — 5.0:1 */
+  "แรงงานทั่วไป": {bg:"#361414",fg:"#FF7B72"},  /* red — 5.1:1 */
+};
+
+const DEFAULT_TEMPLATES = [
+  {id:"morning", name:"เช็คเช้า", icon:"🌅", items:[
+    {id:"m1",text:"นับจำนวนคนงาน",done:false},
+    {id:"m2",text:"เช็ควัสดุที่ส่งมา",done:false},
+    {id:"m3",text:"ถ่ายรูป Before งาน",done:false},
+    {id:"m4",text:"ตรวจสอบความปลอดภัย",done:false},
+    {id:"m5",text:"มอบหมายงานประจำวัน",done:false},
+  ]},
+  {id:"evening", name:"เช็คเย็น", icon:"🌆", items:[
+    {id:"e1",text:"ถ่ายรูป After งาน",done:false},
+    {id:"e2",text:"สรุปงานที่ทำวันนี้",done:false},
+    {id:"e3",text:"บันทึกปัญหาที่พบ",done:false},
+    {id:"e4",text:"ตรวจเครื่องจักร / อุปกรณ์",done:false},
+    {id:"e5",text:"นับวัสดุคงเหลือ",done:false},
+  ]},
+  {id:"structure", name:"ตรวจโครงสร้าง", icon:"🏗", items:[
+    {id:"s1",text:"ตรวจแนวเหล็กเสริม",done:false},
+    {id:"s2",text:"ตรวจระยะห่างเหล็ก",done:false},
+    {id:"s3",text:"ตรวจแบบหล่อคอนกรีต",done:false},
+    {id:"s4",text:"ตรวจ Cover Block",done:false},
+    {id:"s5",text:"ตรวจท่อร้อยสาย (ถ้ามี)",done:false},
+  ]},
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+function todayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function loadStateOrDefault() {
+  try {
+    const key = 'sitecheck_' + todayKey();
+    const saved = localStorage.getItem(key);
+    if (saved) return JSON.parse(saved);
+  } catch(e) { console.warn('loadState failed:', e); }
+  return null;
+}
+
+function loadState() {
+  const saved = loadStateOrDefault();
+  if (saved) return saved;
+  // Default state for today
+  return {
+    clockIn: null,
+    clockOut: null,
+    workers: WORKERS_MASTER.map(w => ({...w, days: 0, building: 'อาคาร A', gender: w.gender||'ช'})),
+    templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
+    activeTemplate: 'morning',
+    note: '',
+    project: 'TMAN Residence A',
+    supervisor: 'นายเจษฎา ช้างน้อย',
+    buildings: ['อาคาร A', 'อาคาร B'],
+  };
+}
+
+// Load project/supervisor settings persisted across days
+(function applyPersistedSettings() {
+  try {
+    const s = localStorage.getItem('sitecheck_settings');
+    if (s) {
+      const ps = JSON.parse(s);
+      if (ps.project)    state.project    = ps.project;
+      if (ps.supervisor) state.supervisor = ps.supervisor;
+    }
+  } catch(e) {}
+})();
+
+function saveState() {
+  try {
+    const key = 'sitecheck_' + todayKey();
+    localStorage.setItem(key, JSON.stringify(state));
+    // Also save to all-time history
+    const hist = JSON.parse(localStorage.getItem('sitecheck_history') || '[]');
+    const idx = hist.findIndex(h => h.date === todayKey());
+    const snap = {date: todayKey(), ...state};
+    if (idx >= 0) hist[idx] = snap; else hist.push(snap);
+    localStorage.setItem('sitecheck_history', JSON.stringify(hist));
+  } catch(e) {
+    // Safari private mode or storage full
+    console.warn('saveState failed:', e);
+    showToast('⚠️ ไม่สามารถบันทึกได้ — ปิด Private Mode หรือล้าง Storage', 'error');
+  }
+}
+
+
+let state = loadState();
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`[data-page="${name}"]`).classList.add('active');
+  if (name === 'home')      renderHome();
+  if (name === 'checklist') renderChecklist();
+  if (name === 'workers')   renderWorkers();
+  if (name === 'report')    renderReport();
+  if (name === 'settings')  renderSettings();
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════
+// CLOCK IN / OUT
+// ══════════════════════════════════════════
+function clockIn() {
+  // If already clocked in, open edit modal instead
+  if (state.clockIn) { openEditClock(); return; }
+  const now = new Date();
+  state.clockIn = now.toLocaleTimeString('th-TH', {hour:'2-digit',minute:'2-digit'});
+  saveState();
+  updateClockUI();
+  showToast('✅ Clock In — ' + state.clockIn, 'success');
+}
+
+function clockOut() {
+  if (!state.clockIn) return;
+  // If already clocked out, open edit modal instead
+  if (state.clockOut) { openEditClock(); return; }
+  const now = new Date();
+  state.clockOut = now.toLocaleTimeString('th-TH', {hour:'2-digit',minute:'2-digit'});
+  saveState();
+  updateClockUI();
+  showToast('Clock Out — ' + state.clockOut);
+}
+
+function openEditClock() {
+  // Prefill time inputs from current state
+  const inEl  = document.getElementById('edit-clock-in');
+  const outEl = document.getElementById('edit-clock-out');
+  // Convert stored "HH:MM" (Thai locale) to input[type=time] value
+  if (state.clockIn) {
+    const parts = state.clockIn.split(':');
+    if (parts.length === 2) inEl.value = parts[0].padStart(2,'0') + ':' + parts[1].padStart(2,'0');
+  } else {
+    const now = new Date();
+    inEl.value = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  }
+  outEl.value = '';
+  if (state.clockOut) {
+    const parts = state.clockOut.split(':');
+    if (parts.length === 2) outEl.value = parts[0].padStart(2,'0') + ':' + parts[1].padStart(2,'0');
+  }
+  showModal('modal-edit-clock');
+}
+
+function saveEditClock() {
+  const inVal  = document.getElementById('edit-clock-in').value;
+  const outVal = document.getElementById('edit-clock-out').value;
+  if (!inVal) { showToast('กรุณาใส่เวลาเข้างาน', 'error'); return; }
+  // Validate out > in
+  if (outVal && outVal <= inVal) { showToast('เวลาออกต้องหลังเวลาเข้า', 'error'); return; }
+  state.clockIn  = inVal;
+  state.clockOut = outVal || null;
+  saveState();
+  updateClockUI();
+  closeModal('modal-edit-clock');
+  showToast('✅ แก้ไขเวลาแล้ว', 'success');
+}
+
+function resetClock() {
+  state.clockIn  = null;
+  state.clockOut = null;
+  saveState();
+  updateClockUI();
+  closeModal('modal-edit-clock');
+  showToast('รีเซ็ต Clock แล้ว');
+}
+
+function updateClockUI() {
+  const dot  = document.getElementById('clock-dot');
+  const txt  = document.getElementById('clock-status-text');
+  const time = document.getElementById('clock-status-time');
+  const btnIn  = document.getElementById('btn-clock-in');
+  const btnOut = document.getElementById('btn-clock-out');
+
+  if (state.clockIn && !state.clockOut) {
+    dot.className  = 'clock-dot in';
+    txt.textContent = 'กำลังทำงาน';
+    time.textContent = state.clockIn;
+    btnIn.disabled  = true;
+    btnOut.disabled = false;
+  } else if (state.clockIn && state.clockOut) {
+    dot.className  = 'clock-dot out';
+    txt.textContent = 'ออกงานแล้ว';
+    time.textContent = (state.clockIn||'') + ' – ' + (state.clockOut||'...');
+    btnIn.disabled  = true;
+    btnOut.disabled = true;
+  } else {
+    dot.className   = 'clock-dot out';
+    txt.textContent = 'ยังไม่ได้ Clock In';
+    time.textContent = '';
+    btnIn.disabled   = false;
+    btnOut.disabled  = true;
+  }
+}
+
+// ══════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════
+function renderHome() {
+  const d = new Date();
+  const dateStr = d.toLocaleDateString('th-TH', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  document.getElementById('home-date').textContent = dateStr;
+  updateClockUI();
+
+  // Quick stats
+  const workers = state.workers.filter(w => w.days > 0);
+  const totalWage = workers.reduce((s,w) => s + w.rate * w.days, 0);
+  const allItems = state.templates.flatMap(t => t.items);
+  const doneItems = allItems.filter(i => i.done);
+  const pct = allItems.length ? Math.round(doneItems.length / allItems.length * 100) : 0;
+
+  document.getElementById('qs-workers').textContent = workers.length;
+  document.getElementById('qs-checklist').textContent = pct + '%';
+  document.getElementById('qs-wage').textContent = totalWage.toLocaleString('th-TH');
+
+  // Preview: show first uncompleted items
+  const preview = document.getElementById('home-checklist-preview');
+  const activeItems = state.templates
+    .find(t => t.id === state.activeTemplate)?.items || [];
+  const show = activeItems.slice(0, 4);
+
+  preview.innerHTML = show.map(item => `
+    <div class="cl-item ${item.done ? 'done' : ''}" onclick="toggleHomeItem('${state.activeTemplate}','${item.id}')">
+      <div class="cl-check">
+        ${item.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+      </div>
+      <div class="cl-text" style="color:${item.done ? '#8B949E' : '#F0F6FC'};font-weight:500">${item.text}</div>
+    </div>
+  `).join('');
+}
+
+function toggleHomeItem(tmplId, itemId) {
+  const tmpl = state.templates.find(t => t.id === tmplId);
+  if (!tmpl) return;
+  const item = tmpl.items.find(i => i.id === itemId);
+  if (!item) return;
+  item.done = !item.done;
+  saveState();
+  renderHome();
+  if (item.done) showToast('✅ ' + item.text, 'success');
+}
+
+// ══════════════════════════════════════════
+// CHECKLIST
+// ══════════════════════════════════════════
+function renderChecklist() {
+  const d = new Date();
+  document.getElementById('cl-date').textContent =
+    d.toLocaleDateString('th-TH', {weekday:'short', month:'short', day:'numeric'});
+
+  // Template tabs
+  const tabs = document.getElementById('template-tabs');
+  tabs.innerHTML = state.templates.map(t => `
+    <div class="tmpl-tab ${t.id === state.activeTemplate ? 'active' : ''}"
+         onclick="setActiveTemplate('${t.id}')">
+      ${t.icon} ${t.name}
+    </div>
+  `).join('');
+
+  // Update new item select
+  const sel = document.getElementById('new-item-template');
+  if (sel) sel.innerHTML = state.templates.map(t =>
+    `<option value="${t.id}" ${t.id === state.activeTemplate ? 'selected' : ''}>${t.icon} ${t.name}</option>`
+  ).join('');
+
+  renderChecklistItems();
+}
+
+function renderChecklistItems() {
+  const tmpl = state.templates.find(t => t.id === state.activeTemplate);
+  if (!tmpl) return;
+
+  const allItems = state.templates.flatMap(t => t.items);
+  const done = allItems.filter(i => i.done).length;
+  const pct  = allItems.length ? Math.round(done / allItems.length * 100) : 0;
+
+  document.getElementById('cl-prog-fill').style.width = pct + '%';
+  document.getElementById('cl-prog-text').textContent = `${done} / ${allItems.length} รายการ`;
+  document.getElementById('cl-prog-pct').textContent  = pct + '%';
+
+  const container = document.getElementById('checklist-items');
+  if (!tmpl.items.length) {
+    container.innerHTML = `<div style="padding:40px;text-align:center;color:var(--text3)">ยังไม่มีรายการ<br><span style="font-size:12px">กด + เพิ่ม เพื่อเพิ่มรายการ</span></div>`;
+    return;
+  }
+
+  container.innerHTML = tmpl.items.map((item, idx) => `
+    <div class="cl-list-item ${item.done ? 'done' : ''}"
+         onclick="toggleChecklistItem('${tmpl.id}','${item.id}')">
+      <div class="cl-list-check">
+        ${item.done ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+      </div>
+      <div style="flex:1">
+        <div class="cl-list-text" style="color:${item.done ? '#8B949E' : '#F0F6FC'};font-weight:${item.done ? '400' : '500'};${item.done ? 'text-decoration:line-through' : ''}">${item.text}</div>
+      </div>
+      <button onclick="event.stopPropagation();deleteChecklistItem('${tmpl.id}','${item.id}')"
+              style="background:none;border:none;color:var(--text2);padding:4px 8px;font-size:18px;cursor:pointer;opacity:.7">×</button>
+    </div>
+  `).join('');
+}
+
+function setActiveTemplate(id) {
+  state.activeTemplate = id;
+  saveState();
+  renderChecklist();
+}
+
+function toggleChecklistItem(tmplId, itemId) {
+  const tmpl = state.templates.find(t => t.id === tmplId);
+  const item = tmpl?.items.find(i => i.id === itemId);
+  if (!item) return;
+  item.done = !item.done;
+  saveState();
+  renderChecklistItems();
+  updateHomeStats();
+}
+
+function deleteChecklistItem(tmplId, itemId) {
+  const tmpl = state.templates.find(t => t.id === tmplId);
+  if (!tmpl) return;
+  tmpl.items = tmpl.items.filter(i => i.id !== itemId);
+  saveState();
+  renderChecklistItems();
+}
+
+function addChecklistItem() {
+  const text = document.getElementById('new-item-text').value.trim();
+  const tmplId = document.getElementById('new-item-template').value;
+  if (!text) { showToast('กรุณากรอกรายการ', 'error'); return; }
+  const tmpl = state.templates.find(t => t.id === tmplId);
+  if (!tmpl) return;
+  tmpl.items.push({ id: 'item_' + Date.now(), text, done: false });
+  state.activeTemplate = tmplId;
+  saveState();
+  closeModal('modal-add-item');
+  document.getElementById('new-item-text').value = '';
+  renderChecklist();
+  showToast('✅ เพิ่มรายการแล้ว', 'success');
+}
+
+// ══════════════════════════════════════════
+// WORKERS
+// ══════════════════════════════════════════
+let workerFilter = '';
+let activeBuildingFilter = 'ทั้งหมด';
+function filterWorkers() {
+  workerFilter = document.getElementById('worker-search-input').value.toLowerCase();
+  renderWorkersList();
+}
+
+function renderWorkers() {
+  const d = new Date();
+  document.getElementById('w-date').textContent =
+    d.toLocaleDateString('th-TH', {weekday:'short', month:'short', day:'numeric'});
+  renderBuildingTabs();
+  renderWorkersList();
+  updateWorkerSummary();
+}
+
+function renderBuildingTabs() {
+  const tabs = document.getElementById('building-tabs');
+  if (!tabs) return;
+  const buildings = ['ทั้งหมด', ...(state.buildings||['อาคาร A','อาคาร B'])];
+  tabs.innerHTML = buildings.map(b => `
+    <div onclick="setBuildingFilter('${b}')"
+         style="padding:7px 14px;border-radius:20px;border:1px solid ${activeBuildingFilter===b?'var(--orange)':'var(--border2)'};
+                background:${activeBuildingFilter===b?'var(--orange)':'var(--bg3)'};
+                color:${activeBuildingFilter===b?'#fff':'var(--text2)'};
+                font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0">
+      ${b}
+    </div>`).join('');
+}
+
+function setBuildingFilter(b) {
+  activeBuildingFilter = b;
+  renderBuildingTabs();
+  renderWorkersList();
+}
+
+function renderWorkersList() {
+  const list = document.getElementById('workers-list');
+  let filtered = state.workers.filter(w =>
+    !workerFilter || w.name.toLowerCase().includes(workerFilter)
+  );
+  if (activeBuildingFilter && activeBuildingFilter !== 'ทั้งหมด') {
+    filtered = filtered.filter(w => (w.building||'อาคาร A') === activeBuildingFilter);
+  }
+
+  // Sort based on mode
+  let displayList = [...filtered];
+  if (workerSortMode === 'name') {
+    displayList.sort((a,b) => a.name.localeCompare(b.name, 'th'));
+  } else if (workerSortMode === 'type') {
+    const typeOrder = {'ช่างเหล็ก':0,'ช่างแบบ':1,'ช่างก่ออิฐ':2,'แรงงานทั่วไป':3};
+    displayList.sort((a,b) => (typeOrder[a.type]||9) - (typeOrder[b.type]||9) || a.name.localeCompare(b.name,'th'));
+  } else if (workerSortMode === 'wage') {
+    displayList.sort((a,b) => (b.rate*b.days) - (a.rate*a.days));
+  }
+  // manual = original state order (no sort)
+
+  // Group by type (for 'type' and 'manual' modes) or flat list for others
+  const useGroups = (workerSortMode === 'manual' || workerSortMode === 'type');
+  const types = ['ช่างเหล็ก','ช่างแบบ','ช่างก่ออิฐ','แรงงานทั่วไป'];
+  let html = '';
+  let globalIdx = 0;
+
+  if (!useGroups) {
+    // Flat list with sort label header
+    const modeLabel = workerSortMode === 'name' ? 'เรียงตามชื่อ ก–ฮ' : 'เรียงตามค่าแรงมาก→น้อย';
+    html += `<div style="padding:9px 14px 5px;font-size:11px;font-weight:700;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--text2);font-family:var(--mono);
+      border-bottom:1px solid var(--border2);background:var(--bg3)">${modeLabel} (${displayList.length} คน)</div>`;
+    displayList.forEach(w => {
+      globalIdx++;
+      const wageToday = (w.rate * w.days).toLocaleString('th-TH');
+      const bldg = w.building || 'อาคาร A';
+      const bldgColor = getBuildingColor(bldg);
+      const genderClass = (w.gender||'ช') === 'ญ' ? 'gender-f' : 'gender-m';
+      const genderLabel = (w.gender||'ช') === 'ญ' ? 'ญ' : 'ช';
+      const safeName = w.name.replace(/'/g,"\'");
+      html += `
+        <div class="worker-item">
+          <div style="width:22px;text-align:center;font-size:11px;font-weight:700;color:var(--text3);font-family:var(--mono);flex-shrink:0">${globalIdx}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="color:#F0F6FC;font-weight:700;font-size:15px">${w.name}</span>
+              <span class="gender-badge ${genderClass}">${genderLabel}</span>
+              <span class="building-badge" style="background:${bldgColor.bg};color:${bldgColor.fg}">${bldg}</span>
+            </div>
+            <div style="color:#C9D1D9;font-size:12px;margin-top:1px">
+              ${w.rate > 0 ? w.rate.toLocaleString('th-TH') + ' ฿/วัน' : 'ไม่ระบุอัตรา'}
+              ${w.days > 0 ? ' · <span style="color:var(--green);font-weight:600">' + wageToday + ' ฿</span>' : ''}
+            </div>
+          </div>
+          <div class="worker-days-ctrl">
+            <button class="wdc-btn" onclick="setWorkerDays('${safeName}', ${w.days - 0.5})">−</button>
+            <div class="wdc-val" style="color:${w.days > 0 ? '#FF9A4D' : '#8B949E'};font-weight:700">${w.days}</div>
+            <button class="wdc-btn" onclick="setWorkerDays('${safeName}', ${w.days + 0.5})">+</button>
+          </div>
+          <button class="worker-edit-btn" onclick="openEditWorker('${safeName}')">✏️</button>
+        </div>`;
+    });
+    list.innerHTML = html || '<div style="padding:40px;text-align:center;color:var(--text3)">ไม่พบคนงาน</div>';
+    return;
+  }
+
+  types.forEach(type => {
+    const group = displayList.filter(w => w.type === type);
+    if (!group.length) return;
+    const col = TYPE_COLORS[type] || {bg:'#2a2a2a',fg:'#aaa'};
+    html += `<div style="padding:9px 14px 5px;font-size:11px;font-weight:700;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--text2);font-family:var(--mono);
+      border-bottom:1px solid var(--border2);background:var(--bg3)">${type}</div>`;
+    group.forEach(w => {
+      globalIdx++;
+      const wageToday = (w.rate * w.days).toLocaleString('th-TH');
+      const bldg = w.building || 'อาคาร A';
+      const bldgColor = getBuildingColor(bldg);
+      const genderClass = (w.gender||'ช') === 'ญ' ? 'gender-f' : 'gender-m';
+      const genderLabel = (w.gender||'ช') === 'ญ' ? 'ญ' : 'ช';
+      const safeName = w.name.replace(/'/g,"\'");
+      html += `
+        <div class="worker-item">
+          <!-- Row number -->
+          <div style="width:22px;text-align:center;font-size:11px;font-weight:700;
+               color:var(--text3);font-family:var(--mono);flex-shrink:0">${globalIdx}</div>
+          <!-- Name + meta -->
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="color:#F0F6FC;font-weight:700;font-size:15px">${w.name}</span>
+              <span class="gender-badge ${genderClass}">${genderLabel}</span>
+              <span class="building-badge" style="background:${bldgColor.bg};color:${bldgColor.fg}">${bldg}</span>
+            </div>
+            <div style="color:#C9D1D9;font-size:12px;margin-top:1px">
+              ${w.rate > 0 ? w.rate.toLocaleString('th-TH') + ' ฿/วัน' : 'ไม่ระบุอัตรา'}
+              ${w.days > 0 ? ' · <span style="color:var(--green);font-weight:600">' + wageToday + ' ฿</span>' : ''}
+            </div>
+          </div>
+          <!-- Days control -->
+          <div class="worker-days-ctrl">
+            <button class="wdc-btn" onclick="setWorkerDays('${safeName}', ${w.days - 0.5})">−</button>
+            <div class="wdc-val" style="color:${w.days > 0 ? '#FF9A4D' : '#8B949E'};font-weight:700">${w.days}</div>
+            <button class="wdc-btn" onclick="setWorkerDays('${safeName}', ${w.days + 0.5})">+</button>
+          </div>
+          <!-- Edit button -->
+          <button class="worker-edit-btn" onclick="openEditWorker('${safeName}')">✏️</button>
+        </div>`;
+    });
+  });
+  list.innerHTML = html || '<div style="padding:40px;text-align:center;color:var(--text3)">ไม่พบคนงาน</div>';
+}
+
+function getBuildingColor(b) {
+  const palette = [
+    {bg:'rgba(88,166,255,.15)',fg:'#79C0FF'},
+    {bg:'rgba(86,211,100,.15)',fg:'#56D364'},
+    {bg:'rgba(255,154,77,.15)',fg:'#FF9A4D'},
+    {bg:'rgba(255,123,114,.15)',fg:'#FF7B72'},
+    {bg:'rgba(227,179,65,.15)',fg:'#E3B341'},
+  ];
+  const idx = (state.buildings||[]).indexOf(b);
+  return palette[Math.max(0,idx) % palette.length];
+}
+
+function setWorkerDays(name, val) {
+  const w = state.workers.find(w => w.name === name);
+  if (!w) return;
+  w.days = Math.max(0, Math.min(1, Math.round(val * 2) / 2));
+  saveState();
+  renderWorkersList();
+  updateWorkerSummary();
+  updateHomeStats();
+}
+
+function updateWorkerSummary() {
+  const active = state.workers.filter(w => w.days > 0);
+  const totalDays = active.reduce((s,w) => s + w.days, 0);
+  const totalWage = active.reduce((s,w) => s + w.rate * w.days, 0);
+  document.getElementById('ws-count').textContent = active.length;
+  document.getElementById('ws-days').textContent  = totalDays;
+  document.getElementById('ws-wage').textContent  = totalWage.toLocaleString('th-TH');
+}
+
+function addWorker() {
+  const name   = document.getElementById('new-worker-name').value.trim();
+  const type   = document.getElementById('new-worker-type').value;
+  const rate   = parseFloat(document.getElementById('new-worker-rate').value) || 0;
+  const gender = document.getElementById('new-worker-gender').value || 'ช';
+  const bldgEl = document.getElementById('new-worker-building-sel');
+  const building = bldgEl ? bldgEl.value : (state.buildings?.[0]||'อาคาร A');
+  if (!name) { showToast('กรุณากรอกชื่อ', 'error'); return; }
+  if (state.workers.find(w => w.name === name)) { showToast('มีชื่อนี้แล้ว', 'error'); return; }
+  state.workers.push({ name, type, rate, days: 0, gender, building });
+  saveState();
+  closeModal('modal-add-worker');
+  document.getElementById('new-worker-name').value = '';
+  document.getElementById('new-worker-rate').value = '';
+  renderWorkers();
+  showToast('✅ เพิ่มคนงาน ' + name, 'success');
+}
+
+// ── Edit Worker ──
+function openEditWorker(name) {
+  const w = state.workers.find(w => w.name === name);
+  if (!w) return;
+  document.getElementById('edit-worker-orig-name').value = name;
+  document.getElementById('edit-worker-name').value   = w.name;
+  document.getElementById('edit-worker-rate').value   = w.rate;
+  document.getElementById('edit-worker-gender').value = w.gender || 'ช';
+  document.getElementById('edit-worker-type').value   = w.type;
+  // Populate building select
+  const bSel = document.getElementById('edit-worker-building');
+  bSel.innerHTML = (state.buildings||['อาคาร A','อาคาร B']).map(b =>
+    `<option value="${b}" ${(w.building||'อาคาร A')===b?'selected':''}>${b}</option>`
+  ).join('');
+  showModal('modal-edit-worker');
+}
+
+function saveEditWorker() {
+  const origName = document.getElementById('edit-worker-orig-name').value;
+  const newName  = document.getElementById('edit-worker-name').value.trim();
+  const newRate  = parseFloat(document.getElementById('edit-worker-rate').value) || 0;
+  const newType  = document.getElementById('edit-worker-type').value;
+  const newGender= document.getElementById('edit-worker-gender').value;
+  const newBldg  = document.getElementById('edit-worker-building').value;
+  if (!newName) { showToast('กรุณากรอกชื่อ', 'error'); return; }
+  // Check duplicate name (exclude self)
+  if (newName !== origName && state.workers.find(w => w.name === newName)) {
+    showToast('มีชื่อนี้แล้ว', 'error'); return;
+  }
+  const w = state.workers.find(w => w.name === origName);
+  if (!w) return;
+  w.name    = newName;
+  w.rate    = newRate;
+  w.type    = newType;
+  w.gender  = newGender;
+  w.building= newBldg;
+  saveState();
+  closeModal('modal-edit-worker');
+  renderWorkers();
+  showToast('✅ แก้ไขแล้ว', 'success');
+}
+
+function deleteWorkerConfirm() {
+  const name = document.getElementById('edit-worker-orig-name').value;
+  showConfirm('ลบคนงาน', `ต้องการลบ "${name}" ออกจากรายการใช่ไหม?`, () => {
+    state.workers = state.workers.filter(w => w.name !== name);
+    saveState();
+    closeModal('modal-edit-worker');
+    renderWorkers();
+    showToast('ลบแล้ว');
+  });
+}
+
+// ── Buildings management ──
+function showModal_buildings() {
+  renderBuildingManageList();
+  showModal('modal-buildings');
+}
+
+function renderBuildingManageList() {
+  const container = document.getElementById('building-list-manage');
+  if (!container) return;
+  container.innerHTML = (state.buildings||[]).map((b,i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="flex:1;font-weight:600;color:var(--text)">${b}</div>
+      <button onclick="renameBuilding(${i})"
+              style="background:var(--bg3);border:1px solid var(--border2);border-radius:6px;
+                     padding:5px 12px;color:var(--text2);font-size:12px;cursor:pointer;font-family:var(--font)">
+        ✏️ แก้ชื่อ
+      </button>
+      ${(state.buildings||[]).length > 1 ? `<button onclick="deleteBuilding(${i})"
+              style="background:var(--red-bg);border:1px solid rgba(255,123,114,.3);border-radius:6px;
+                     padding:5px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:var(--font)">
+        ×
+      </button>` : ''}
+    </div>
+  `).join('');
+}
+
+function addBuilding() {
+  const name = document.getElementById('new-building-name').value.trim();
+  if (!name) { showToast('กรุณากรอกชื่อ', 'error'); return; }
+  if (!state.buildings) state.buildings = ['อาคาร A'];
+  if (state.buildings.includes(name)) { showToast('มีชื่อนี้แล้ว', 'error'); return; }
+  state.buildings.push(name);
+  saveState();
+  document.getElementById('new-building-name').value = '';
+  renderBuildingManageList();
+  renderBuildingTabs();
+  showToast('✅ เพิ่มอาคาร ' + name, 'success');
+}
+
+function renameBuilding(idx) {
+  const oldName = state.buildings[idx];
+  const newName = prompt('ชื่อใหม่สำหรับ "' + oldName + '":', oldName);
+  if (!newName || newName === oldName) return;
+  if (state.buildings.includes(newName)) { showToast('มีชื่อนี้แล้ว', 'error'); return; }
+  state.buildings[idx] = newName;
+  // Update all workers in this building
+  state.workers.forEach(w => { if (w.building === oldName) w.building = newName; });
+  saveState();
+  renderBuildingManageList();
+  renderWorkers();
+  showToast('✅ เปลี่ยนชื่อแล้ว', 'success');
+}
+
+function deleteBuilding(idx) {
+  const name = state.buildings[idx];
+  showConfirm('ลบอาคาร', `ลบ "${name}" ? คนงานในอาคารนี้จะถูกย้ายไป "${state.buildings[0]}"`, () => {
+    const fallback = state.buildings.filter((_,i)=>i!==idx)[0] || 'อาคาร A';
+    state.workers.forEach(w => { if (w.building === name) w.building = fallback; });
+    state.buildings.splice(idx,1);
+    saveState();
+    renderBuildingManageList();
+    renderWorkers();
+    showToast('ลบแล้ว');
+  });
+}
+
+// ══════════════════════════════════════════
+// REPORT
+// ══════════════════════════════════════════
+function renderReport() {
+  // Always load from current viewingDate (defaults to today)
+  viewingDate = viewingDate || todayKey();
+  loadDateReport(viewingDate);
+  renderHistoryList();
+
+  // dummy block needed:
+  if (false) {
+
+  // Building breakdown
+  const breakdown = document.getElementById('rpt-building-breakdown');
+  const buildings = state.buildings || ['อาคาร A'];
+  let bHtml = '';
+  buildings.forEach(b => {
+    const bWorkers = state.workers.filter(w => w.days > 0 && (w.building||'อาคาร A')===b);
+    const bWage = bWorkers.reduce((s,w)=>s+w.rate*w.days,0);
+    const bCol = getBuildingColor(b);
+    bHtml += `
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);
+                  padding:12px 14px;margin-bottom:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <span style="background:${bCol.bg};color:${bCol.fg};padding:3px 10px;border-radius:4px;
+                       font-size:12px;font-weight:700">${b}</span>
+          <span style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--green)">
+            ${bWage.toLocaleString('th-TH')} ฿
+          </span>
+        </div>
+        <div style="font-size:12px;color:var(--text2)">${bWorkers.length} คน
+          · ช ${bWorkers.filter(w=>(w.gender||'ช')==='ช').length} คน
+          · ญ ${bWorkers.filter(w=>w.gender==='ญ').length} คน
+        </div>
+      </div>`;
+  });
+  } // end dummy if
+}
+
+function saveNote() {
+  state.note = document.getElementById('daily-note').value;
+  saveState();
+  showToast('✅ บันทึกแล้ว', 'success');
+}
+
+// ══════════════════════════════════════════
+// EXPORT EXCEL
+// ══════════════════════════════════════════
+// ── Safe file download for both desktop and iPhone ──
+function downloadFile(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.target = '_blank';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function exportExcelToday() {
+  const wb = XLSX.utils.book_new();
+  const d  = new Date();
+  const dateStr = d.toLocaleDateString('th-TH');
+  const workers = state.workers.filter(w => w.days > 0);
+  const buildings = state.buildings || ['อาคาร A'];
+
+  // Sheet 1: DATA_INPUT
+  const inputRows = [
+    ['DATE','WORKER_NAME','GENDER','WORKER_TYPE','BUILDING','RATE_PER_DAY','DAYS_WORKED','TOTAL_WAGE','PROJECT','SUPERVISOR'],
+    ...workers.map(w => [
+      todayKey(), w.name, w.gender||'ช', w.type, w.building||'อาคาร A',
+      w.rate, w.days, w.rate*w.days, state.project, state.supervisor
+    ])
+  ];
+  const ws1 = XLSX.utils.aoa_to_sheet(inputRows);
+  ws1['!cols'] = [{wch:12},{wch:16},{wch:6},{wch:14},{wch:12},{wch:12},{wch:10},{wch:14},{wch:20},{wch:18}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'DATA_INPUT');
+
+  // Sheet 2: Summary + building breakdown
+  const allItems = state.templates.flatMap(t=>t.items);
+  const totalWage = workers.reduce((s,w)=>s+w.rate*w.days,0);
+  const summaryRows = [
+    ['รายงานประจำวัน — ' + state.project],
+    ['วันที่', dateStr],
+    ['ผู้ควบคุมงาน', state.supervisor],
+    ['เวลาเข้างาน', state.clockIn||'—'],
+    ['เวลาออกงาน', state.clockOut||'—'],
+    [],
+    ['จำนวนคนงานรวม', workers.length + ' คน'],
+    ['ค่าแรงรวม', totalWage + ' บาท'],
+    ['Checklist', allItems.filter(i=>i.done).length+'/'+allItems.length],
+    [],
+    ['แยกตามอาคาร'],
+    ['อาคาร','จำนวนคน (ช)','จำนวนคน (ญ)','ค่าแรงรวม'],
+    ...buildings.map(b => {
+      const bw = workers.filter(w=>(w.building||'อาคาร A')===b);
+      return [b, bw.filter(w=>(w.gender||'ช')==='ช').length,
+                 bw.filter(w=>w.gender==='ญ').length,
+                 bw.reduce((s,w)=>s+w.rate*w.days,0)];
+    }),
+    [],
+    ['บันทึก', state.note||''],
+    [],
+    ['ชื่อ','เพศ','ประเภท','อาคาร','อัตรา','วัน','ค่าแรง'],
+    ...workers.map(w=>[w.name,w.gender||'ช',w.type,w.building||'อาคาร A',w.rate,w.days,w.rate*w.days])
+  ];
+  const ws2 = XLSX.utils.aoa_to_sheet(summaryRows);
+  ws2['!cols'] = [{wch:16},{wch:12},{wch:12},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'สรุปวันนี้');
+
+  // Use blob for iPhone compatibility
+  const wbout = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+  downloadFile(new Blob([wbout], {type:'application/octet-stream'}), `SiteCheck_${todayKey()}.xlsx`);
+  showToast('✅ Export Excel สำเร็จ', 'success');
+}
+
+function exportPDFReport() {
+  const d = new Date();
+  const workers = state.workers.filter(w => w.days > 0);
+  const totalWage = workers.reduce((s,w)=>s+w.rate*w.days,0);
+  const buildings = state.buildings || ['อาคาร A'];
+  const allItems = state.templates.flatMap(t=>t.items);
+
+  let html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <style>
+    body{font-family:Arial,sans-serif;font-size:12px;margin:24px;color:#111}
+    h1{font-size:16px;margin-bottom:4px} h2{font-size:13px;margin:14px 0 6px;color:#333}
+    .meta{color:#666;font-size:11px;margin-bottom:16px}
+    table{width:100%;border-collapse:collapse;margin-bottom:12px}
+    th{background:#1F3864;color:white;padding:7px 10px;text-align:left;font-size:11px}
+    td{padding:6px 10px;border-bottom:1px solid #ddd;font-size:12px}
+    tr:nth-child(even){background:#f5f5f5}
+    .bldg-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+    .bldg-card{border:1px solid #ddd;border-radius:6px;padding:10px 14px;min-width:140px}
+    .bldg-name{font-weight:700;font-size:13px;color:#1F3864;margin-bottom:4px}
+    .bldg-stat{font-size:11px;color:#555}
+    .total-row{background:#E8F4FD;font-weight:700}
+    .footer{margin-top:20px;padding-top:10px;border-top:1px solid #ddd;font-size:10px;color:#999}
+  </style></head><body>
+  <h1>${state.project} — รายงานประจำวัน</h1>
+  <div class="meta">
+    วันที่: ${d.toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric',weekday:'long'})}
+    &nbsp;|&nbsp; ผู้ควบคุมงาน: ${state.supervisor}
+    &nbsp;|&nbsp; เข้างาน: ${state.clockIn||'—'} &nbsp;|&nbsp; ออกงาน: ${state.clockOut||'—'}
+  </div>
+  <h2>แยกตามอาคาร</h2>
+  <div class="bldg-row">
+  ${buildings.map(b=>{
+    const bw=workers.filter(w=>(w.building||'อาคาร A')===b);
+    const bWage=bw.reduce((s,w)=>s+w.rate*w.days,0);
+    return `<div class="bldg-card">
+      <div class="bldg-name">${b}</div>
+      <div class="bldg-stat">${bw.length} คน (ช ${bw.filter(w=>(w.gender||'ช')==='ช').length} / ญ ${bw.filter(w=>w.gender==='ญ').length})</div>
+      <div class="bldg-stat" style="color:#1a7f5a;font-weight:700;font-size:13px">${bWage.toLocaleString('th-TH')} ฿</div>
+    </div>`;
+  }).join('')}
+  </div>
+  <h2>รายละเอียดคนงาน</h2>
+  <table>
+    <tr><th>#</th><th>ชื่อ</th><th>เพศ</th><th>ประเภท</th><th>อาคาร</th><th>อัตรา/วัน</th><th>วัน</th><th>ค่าแรง</th></tr>
+    ${workers.map((w,i)=>`<tr>
+      <td>${i+1}</td><td><b>${w.name}</b></td><td>${w.gender||'ช'}</td>
+      <td>${w.type}</td><td>${w.building||'อาคาร A'}</td>
+      <td>${w.rate.toLocaleString('th-TH')}</td><td>${w.days}</td>
+      <td><b>${(w.rate*w.days).toLocaleString('th-TH')} ฿</b></td>
+    </tr>`).join('')}
+    <tr class="total-row">
+      <td colspan="6">รวมทั้งหมด</td>
+      <td>${workers.reduce((s,w)=>s+w.days,0)}</td>
+      <td>${totalWage.toLocaleString('th-TH')} ฿</td>
+    </tr>
+  </table>
+  ${state.note ? `<h2>บันทึก</h2><p style="color:#555;line-height:1.6">${state.note}</p>` : ''}
+  <div class="footer">สร้างโดย SiteCheck App · ${new Date().toLocaleString('th-TH')}</div>
+  </body></html>`;
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  downloadFile(blob, `SiteCheck_Report_${todayKey()}.html`);
+  showToast('✅ Export PDF (HTML) สำเร็จ — เปิดแล้ว Print → Save as PDF', 'success');
+}
+
+function exportAllExcel() {
+  const hist = JSON.parse(localStorage.getItem('sitecheck_history') || '[]');
+  if (!hist.length) { showToast('ยังไม่มีข้อมูล', 'error'); return; }
+
+  const wb = XLSX.utils.book_new();
+  const allRows = [['วันที่','ชื่อ','เพศ','ประเภท','อาคาร','อัตรา','วัน','ค่าแรง','Clock In','Clock Out','โครงการ']];
+
+  hist.forEach(day => {
+    const workers = (day.workers||[]).filter(w=>w.days>0);
+    workers.forEach(w => {
+      allRows.push([day.date, w.name, w.gender||'ช', w.type, w.building||'อาคาร A',
+        w.rate, w.days, w.rate*w.days, day.clockIn||'—', day.clockOut||'—', day.project||'']);
+    });
+    if (!workers.length) {
+      allRows.push([day.date,'—','—','—','—',0,0,0, day.clockIn||'—', day.clockOut||'—', day.project||'']);
+    }
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(allRows);
+  ws['!cols'] = [{wch:12},{wch:16},{wch:6},{wch:14},{wch:12},{wch:10},{wch:8},{wch:14},{wch:10},{wch:10},{wch:20}];
+  XLSX.utils.book_append_sheet(wb, ws, 'DATA_INPUT_ALL');
+  const wbout = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+  downloadFile(new Blob([wbout], {type:'application/octet-stream'}), `SiteCheck_ALL_${todayKey()}.xlsx`);
+  showToast('✅ Export ทั้งหมด สำเร็จ', 'success');
+}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+function renderSettings() {
+  document.getElementById('set-project').value    = state.project || '';
+  document.getElementById('set-supervisor').value = state.supervisor || '';
+
+  const list = document.getElementById('template-manage-list');
+  list.innerHTML = state.templates.map(t => `
+    <div class="tmpl-manage-item">
+      <div style="font-size:18px">${t.icon}</div>
+      <div class="tmpl-text">${t.name} <span style="color:var(--text3);font-size:12px">(${t.items.length} รายการ)</span></div>
+      <button class="tmpl-del" onclick="deleteTemplate('${t.id}')">×</button>
+    </div>
+  `).join('') || '<div style="padding:16px;color:var(--text3);font-size:13px">ไม่มี template</div>';
+}
+
+function addTemplate() {
+  const name = document.getElementById('new-tmpl-name').value.trim();
+  const icon = document.getElementById('new-tmpl-icon').value.trim() || '📋';
+  if (!name) { showToast('กรุณากรอกชื่อ', 'error'); return; }
+  state.templates.push({ id: 'tmpl_' + Date.now(), name, icon, items: [] });
+  saveState();
+  closeModal('modal-add-template');
+  document.getElementById('new-tmpl-name').value = '';
+  document.getElementById('new-tmpl-icon').value = '';
+  renderSettings();
+  showToast('✅ สร้าง Template แล้ว', 'success');
+}
+
+function deleteTemplate(id) {
+  if (state.templates.length <= 1) { showToast('ต้องมีอย่างน้อย 1 template', 'error'); return; }
+  state.templates = state.templates.filter(t => t.id !== id);
+  if (state.activeTemplate === id) state.activeTemplate = state.templates[0].id;
+  saveState();
+  renderSettings();
+}
+
+function saveSettings() {
+  state.project    = document.getElementById('set-project').value.trim() || 'TMAN Residence A';
+  state.supervisor = document.getElementById('set-supervisor').value.trim() || 'นายเจษฎา ช้างน้อย';
+  // Also save project/supervisor to persistent key so it carries across days
+  try {
+    localStorage.setItem('sitecheck_settings', JSON.stringify({
+      project: state.project, supervisor: state.supervisor
+    }));
+  } catch(e) {}
+  saveState();
+  showToast('✅ บันทึกการตั้งค่าแล้ว', 'success');
+}
+
+// ── Confirm dialog (Safari-safe, no native confirm()) ──
+let _confirmCallback = null;
+function showConfirm(title, message, callback) {
+  document.getElementById('confirm-title').textContent   = title;
+  document.getElementById('confirm-message').textContent = message;
+  _confirmCallback = callback;
+  showModal('modal-confirm');
+}
+function confirmOK() {
+  closeModal('modal-confirm');
+  if (_confirmCallback) { _confirmCallback(); _confirmCallback = null; }
+}
+
+function clearToday() {
+  showConfirm(
+    '🗑 ล้างข้อมูลวันนี้',
+    'จะลบ Clock In/Out, การเข้างานคนงาน, checklist และบันทึกวันนี้ทั้งหมด ยืนยันไหม?',
+    () => {
+      // Preserve project settings
+      const keepProject    = state.project;
+      const keepSupervisor = state.supervisor;
+      const keepTemplates  = JSON.parse(JSON.stringify(
+        DEFAULT_TEMPLATES.map(dt => {
+          // Keep user-added items but reset done status
+          const existing = state.templates.find(t => t.id === dt.id);
+          if (existing) return { ...existing, items: existing.items.map(i => ({...i, done:false})) };
+          return dt;
+        })
+      ));
+      localStorage.removeItem('sitecheck_' + todayKey());
+      state = loadState();
+      state.project    = keepProject;
+      state.supervisor = keepSupervisor;
+      state.templates  = keepTemplates;
+      saveState();
+      showPage('home');
+      showToast('✅ ล้างข้อมูลวันนี้แล้ว');
+    }
+  );
+}
+
+// ══════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════
+function showModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-add-item') {
+    const sel = document.getElementById('new-item-template');
+    sel.innerHTML = state.templates.map(t =>
+      `<option value="${t.id}" ${t.id===state.activeTemplate?'selected':''}>${t.icon} ${t.name}</option>`
+    ).join('');
+  }
+  if (id === 'modal-add-worker') {
+    const bSel = document.getElementById('new-worker-building-sel');
+    if (bSel) bSel.innerHTML = (state.buildings||['อาคาร A','อาคาร B']).map(b=>
+      `<option value="${b}">${b}</option>`).join('');
+  }
+  if (id === 'modal-buildings') {
+    renderBuildingManageList();
+  }
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function showToast(msg, type = '') {
+  const stack = document.getElementById('toast-stack');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.textContent = msg;
+  stack.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function updateHomeStats() {
+  const workers = state.workers.filter(w => w.days > 0);
+  const totalWage = workers.reduce((s,w) => s + w.rate * w.days, 0);
+  const allItems  = state.templates.flatMap(t => t.items);
+  const pct = allItems.length ? Math.round(allItems.filter(i=>i.done).length / allItems.length * 100) : 0;
+  document.getElementById('qs-workers').textContent = workers.length;
+  document.getElementById('qs-checklist').textContent = pct + '%';
+  document.getElementById('qs-wage').textContent = totalWage.toLocaleString('th-TH');
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+// ══════════════════════════════════════════
+// HISTORY & DATE NAVIGATION
+// ══════════════════════════════════════════
+let viewingDate = todayKey();
+
+function loadDateReport(dateStr) {
+  viewingDate = dateStr;
+  const isToday = dateStr === todayKey();
+  const picker = document.getElementById('rpt-date-picker');
+  if (picker) picker.value = dateStr;
+  const btnNext = document.getElementById('btn-nav-next');
+  if (btnNext) { btnNext.disabled = isToday; btnNext.style.opacity = isToday ? '0.3' : '1'; }
+  const titleEl = document.getElementById('rpt-page-title');
+  if (titleEl) titleEl.textContent = isToday ? 'รายงานวันนี้' : 'ย้อนดูรายงาน';
+
+  const d = new Date(dateStr + 'T00:00:00');
+  const dateDisplay = d.toLocaleDateString('th-TH', {year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  const dateShort   = d.toLocaleDateString('th-TH', {weekday:'short',month:'short',day:'numeric'});
+  const el = document.getElementById('rpt-date'); if (el) el.textContent = dateShort;
+  const el2 = document.getElementById('rpt-date-display'); if (el2) el2.textContent = dateDisplay;
+
+  let dayState = null;
+  try { const s = localStorage.getItem('sitecheck_' + dateStr); if (s) dayState = JSON.parse(s); } catch(e) {}
+
+  if (!dayState) {
+    document.getElementById('rpt-in').textContent      = '—';
+    document.getElementById('rpt-out').textContent     = '—';
+    document.getElementById('rpt-workers').textContent = '0 คน';
+    document.getElementById('rpt-wage').textContent    = '0 บาท';
+    document.getElementById('rpt-cl').textContent      = '0 / 0';
+    const bd = document.getElementById('rpt-building-breakdown');
+    if (bd) bd.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0">ไม่มีข้อมูลวันนี้</div>';
+    const dt = document.getElementById('rpt-worker-detail');
+    if (dt) dt.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">ไม่มีข้อมูล</div>';
+    const noteEl = document.getElementById('daily-note');
+    if (noteEl) { noteEl.value = ''; noteEl.disabled = !isToday; noteEl.style.opacity = isToday?'1':'0.6'; }
+    return;
+  }
+
+  document.getElementById('rpt-in').textContent  = dayState.clockIn  || '—';
+  document.getElementById('rpt-out').textContent = dayState.clockOut || '—';
+  const workers   = (dayState.workers||[]).filter(w=>w.days>0);
+  const totalWage = workers.reduce((s,w)=>s+w.rate*w.days,0);
+  document.getElementById('rpt-workers').textContent = workers.length + ' คน';
+  document.getElementById('rpt-wage').textContent    = totalWage.toLocaleString('th-TH') + ' บาท';
+  const allItems = (dayState.templates||[]).flatMap(t=>t.items||[]);
+  document.getElementById('rpt-cl').textContent = allItems.filter(i=>i.done).length + ' / ' + allItems.length;
+
+  const noteEl = document.getElementById('daily-note');
+  if (noteEl) { noteEl.value = dayState.note||''; noteEl.disabled = !isToday; noteEl.style.opacity = isToday?'1':'0.6';
+    noteEl.placeholder = isToday ? 'สรุปงานวันนี้...' : '(ประวัติ — แก้ไขไม่ได้)'; }
+
+  const buildings = dayState.buildings||['อาคาร A'];
+  let bHtml = '';
+  buildings.forEach(b => {
+    const bw    = workers.filter(w=>(w.building||'อาคาร A')===b);
+    const bWage = bw.reduce((s,w)=>s+w.rate*w.days,0);
+    const bCol  = getBuildingColor(b);
+    bHtml += `<div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <span style="background:${bCol.bg};color:${bCol.fg};padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700">${b}</span>
+        <span style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--green)">${bWage.toLocaleString('th-TH')} ฿</span>
+      </div>
+      <div style="font-size:12px;color:var(--text2)">${bw.length} คน · ช ${bw.filter(w=>(w.gender||'ช')==='ช').length} · ญ ${bw.filter(w=>w.gender==='ญ').length}</div>
+    </div>`;
+  });
+  const bd = document.getElementById('rpt-building-breakdown');
+  if (bd) bd.innerHTML = bHtml || '<div style="color:var(--text3);font-size:13px">ไม่มีข้อมูล</div>';
+
+  const sortedW = workers.sort((a,b)=>b.rate*b.days-a.rate*a.days);
+  const dt = document.getElementById('rpt-worker-detail');
+  if (dt) dt.innerHTML = sortedW.length ? sortedW.map((w,i)=>{
+    const bCol = getBuildingColor(w.building||'อาคาร A');
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)${i===sortedW.length-1?';border:none':''}">
+      <div style="font-size:11px;color:var(--text3);width:18px;text-align:center;font-family:var(--mono)">${i+1}</div>
+      <div style="flex:1">
+        <div style="font-weight:600;color:#F0F6FC;font-size:14px">${w.name}
+          <span style="background:${bCol.bg};color:${bCol.fg};padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700;margin-left:4px">${w.building||'อาคาร A'}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text2)">${w.type} · ${w.days} วัน · ${w.rate.toLocaleString('th-TH')} ฿/วัน</div>
+      </div>
+      <div style="font-family:var(--mono);font-weight:700;color:var(--green);font-size:13px">${(w.rate*w.days).toLocaleString('th-TH')} ฿</div>
+    </div>`;
+  }).join('') : '<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">ไม่มีคนงาน</div>';
+}
+
+function navDate(delta) {
+  const d = new Date(viewingDate + 'T00:00:00');
+  d.setDate(d.getDate() + delta);
+  const newDate = d.toISOString().split('T')[0];
+  if (newDate > todayKey()) return;
+  loadDateReport(newDate);
+}
+
+function renderHistoryList() {
+  const container = document.getElementById('history-list');
+  if (!container) return;
+  const dates = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('sitecheck_') && k !== 'sitecheck_history' && k !== 'sitecheck_settings') {
+      const ds = k.replace('sitecheck_', '');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(ds)) dates.push(ds);
+    }
+  }
+  dates.sort((a,b)=>b.localeCompare(a));
+  if (!dates.length) {
+    container.innerHTML = '<div style="padding:32px;text-align:center;color:var(--text3)">ยังไม่มีประวัติ</div>';
+    return;
+  }
+  container.innerHTML = dates.map(ds => {
+    let dd = null;
+    try { dd = JSON.parse(localStorage.getItem('sitecheck_' + ds)); } catch(e) {}
+    const isToday   = ds === todayKey();
+    const isViewing = ds === viewingDate;
+    const d = new Date(ds + 'T00:00:00');
+    const label = d.toLocaleDateString('th-TH', {weekday:'short',year:'numeric',month:'short',day:'numeric'});
+    const workers  = (dd?.workers||[]).filter(w=>w.days>0);
+    const wage     = workers.reduce((s,w)=>s+w.rate*w.days,0);
+    const allItems = (dd?.templates||[]).flatMap(t=>t.items||[]);
+    const done     = allItems.filter(i=>i.done).length;
+    return `<div onclick="selectHistoryDate('${ds}')"
+      style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;
+             background:${isViewing?'var(--orange-bg)':'transparent'};transition:background .15s">
+      <div style="flex:1">
+        <div style="font-weight:600;color:${isViewing?'var(--orange)':'#F0F6FC'};font-size:14px">
+          ${label} ${isToday?'<span style="background:var(--orange);color:#fff;padding:1px 7px;border-radius:10px;font-size:10px;margin-left:4px">วันนี้</span>':''}
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">
+          ${workers.length} คน · ${wage.toLocaleString('th-TH')} ฿ · Checklist ${done}/${allItems.length}
+          ${dd?.clockIn?' · เข้า '+dd.clockIn:''}
+        </div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${isViewing?'var(--orange)':'var(--text3)'}" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>`;
+  }).join('');
+}
+
+function selectHistoryDate(ds) {
+  closeModal('modal-history');
+  loadDateReport(ds);
+}
+
+// ══════════════════════════════════════════
+// SHARE REPORT
+// ══════════════════════════════════════════
+async function shareReport() {
+  let dayState = state;
+  if (viewingDate !== todayKey()) {
+    try { dayState = JSON.parse(localStorage.getItem('sitecheck_' + viewingDate)) || state; } catch(e) {}
+  }
+  const d = new Date(viewingDate + 'T00:00:00');
+  const dateLabel = d.toLocaleDateString('th-TH', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  const workers   = (dayState.workers||[]).filter(w=>w.days>0);
+  const totalWage = workers.reduce((s,w)=>s+w.rate*w.days,0);
+  const buildings = dayState.buildings||['อาคาร A'];
+  const allItems  = (dayState.templates||[]).flatMap(t=>t.items||[]);
+
+  let bBreakdown = '';
+  buildings.forEach(b=>{
+    const bw = workers.filter(w=>(w.building||'อาคาร A')===b);
+    bBreakdown += `
+  ${b}: ${bw.length} คน · ${bw.reduce((s,w)=>s+w.rate*w.days,0).toLocaleString('th-TH')} ฿`;
+  });
+
+  const NL = '\n';
+  const textLines = [
+    '📋 รายงานประจำวัน — ' + (dayState.project||'TMAN Residence A'),
+    'วันที่: ' + dateLabel,
+    'ผู้ควบคุมงาน: ' + (dayState.supervisor||''),
+    'เข้างาน: ' + (dayState.clockIn||'—') + ' | ออกงาน: ' + (dayState.clockOut||'—'),
+    '',
+    '👷 คนงาน: ' + workers.length + ' คน  💰 ค่าแรง: ' + totalWage.toLocaleString('th-TH') + ' บาท',
+    '✅ Checklist: ' + allItems.filter(i=>i.done).length + '/' + allItems.length,
+    '',
+    'แยกตามอาคาร:' + (bBreakdown || NL + '  ไม่มีข้อมูล'),
+    '',
+    'รายละเอียด:',
+  ];
+  workers.forEach((w,i) => {
+    textLines.push('  '+(i+1)+'. '+w.name+' ('+(w.gender||'ช')+') '+w.type+' · '+w.days+'วัน · '+(w.rate*w.days).toLocaleString('th-TH')+'฿');
+  });
+  if (!workers.length) textLines.push('  ไม่มีข้อมูล');
+  if (dayState.note) { textLines.push(''); textLines.push('บันทึก: ' + dayState.note); }
+  textLines.push('---');
+  textLines.push('SiteCheck App');
+  const text = textLines.join(NL);
+
+  if (navigator.share) {
+    try { await navigator.share({title:'รายงาน '+dateLabel, text}); showToast('✅ แชร์สำเร็จ','success'); return; }
+    catch(e) { if (e.name === 'AbortError') return; }
+  }
+  // Fallback: copy
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('✅ คัดลอกแล้ว — วางใน LINE ได้เลย','success');
+  } catch(e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✅ คัดลอกแล้ว','success');
+  }
+}
+
+// ══════════════════════════════════════════
+// SORT WORKERS
+// ══════════════════════════════════════════
+let workerSortMode = 'manual';
+function setSortMode(mode) {
+  workerSortMode = mode;
+  ['manual','name','type','wage'].forEach(m => {
+    const btn = document.getElementById('sort-' + m);
+    if (!btn) return;
+    btn.style.background  = m===mode ? 'var(--orange)' : 'var(--bg3)';
+    btn.style.color       = m===mode ? '#fff'          : 'var(--text2)';
+    btn.style.borderColor = m===mode ? 'var(--orange)' : 'var(--border2)';
+  });
+  renderWorkersList();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderHome();
+  const d = new Date();
+  const short = d.toLocaleDateString('th-TH', {weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('cl-date').textContent  = short;
+  document.getElementById('w-date').textContent   = short;
+  document.getElementById('rpt-date').textContent = short;
+  // Init report date picker to today
+  const picker = document.getElementById('rpt-date-picker');
+  if (picker) { picker.value = todayKey(); picker.max = todayKey(); }
+  // Open history list when modal opens
+  document.getElementById('modal-history').addEventListener('click', e => {
+    if (e.target === e.currentTarget) return;
+    renderHistoryList();
+  });
+});
+</script>
+</body>
+</html>
